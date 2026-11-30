@@ -374,7 +374,9 @@ const canSeeShop = (user, shopId) => user.role === 'admin' || user.shopId === sh
 
 // --- QR customer form: each shop's counter code and form address ---
 const entryUrlFor = (shopId) => `${PUBLIC_URL}/s/${shopId}`
-const newCounterCode = () => String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, '0')
+/** Digits in a shop code. Wrong guesses are limited (10 per phone per 15 minutes), so 4 digits are enough. */
+const SHOP_CODE_DIGITS = 4
+const newCounterCode = () => String(randomBytes(4).readUInt32BE(0) % 10 ** SHOP_CODE_DIGITS).padStart(SHOP_CODE_DIGITS, '0')
 function shopSettings(shopId, label) {
   const existing = docs.shopSettings.get(shopId)
   if (existing && (!label || existing.label === label)) return existing
@@ -395,6 +397,14 @@ const formOptions = (s) => ({
   billNo: BILL_NO_MODES.includes(s?.billNo) ? s.billNo : 'optional',
   byAmount: s?.byAmount === true,
 })
+// Shops set up while codes were 6 digits get a new 4-digit code once; the desk shows it in "My QR & code".
+for (const s of [...docs.shopSettings.values()]) {
+  if (String(s.code ?? '').length !== SHOP_CODE_DIGITS) {
+    putDoc('shopSettings', { ...s, code: newCounterCode(), codeSetAt: new Date().toISOString() })
+    console.log(`Shop code for ${s.id} is now ${SHOP_CODE_DIGITS} digits (see the desk's QR tab).`)
+  }
+}
+
 const publicSettings = (s) => ({
   shopId: s.id,
   label: s.label,
@@ -1174,7 +1184,7 @@ function entryFormPage(shopId, settings, values = {}, error = '') {
     <div class="staff">
       <p>For shop staff</p>
       <label>${check ? `Check the ${check}, then type the shop code` : 'Type the shop code'}
-        <input name="code" required inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]{6}" placeholder="••••••">
+        <input name="code" required inputmode="numeric" autocomplete="off" maxlength="${SHOP_CODE_DIGITS}" pattern="[0-9]{${SHOP_CODE_DIGITS}}" placeholder="${'•'.repeat(SHOP_CODE_DIGITS)}">
       </label>
     </div>
     <button type="submit" data-busy-text="${auto ? `Generating your coupon${many ? 's' : ''}…` : 'Sending…'}">${auto ? `Get my coupon${many ? 's' : ''}` : 'Submit'}</button>

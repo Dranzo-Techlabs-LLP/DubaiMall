@@ -68,7 +68,7 @@ STEP 4b: SHOP QR CODES
   Each shop: "My QR & code" tab → "Download poster" → print it for the counter.
   The QR opens https://coupons.YOUR-DOMAIN/s/<shop>. The customer types their
   name, WhatsApp number and bill amount; staff check the bill and type the
-  6-digit shop code shown in that tab. The vouchers are made at once
+  4-digit shop code shown in that tab. The vouchers are made at once
   (1 per full ₹1,000, the same rule as the desk) and the customer's phone shows
   every coupon with a "Download coupons (PDF)" button. Refreshing or tapping
   twice never makes extra vouchers. The vouchers appear in the desk's Customers

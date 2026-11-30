@@ -200,7 +200,7 @@ export function ShopQr({ user }: { user: User }) {
               <p className="text-sm font-semibold text-muted">Shop code — staff type this on the customer's phone</p>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <p className="rounded-xl bg-gold-soft px-4 py-2 font-mono text-3xl font-extrabold tracking-[0.3em] text-gold-text tabular-nums">
-                  {showCode ? settings.code : '••••••'}
+                  {showCode ? settings.code : '•'.repeat(settings.code.length)}
                 </p>
                 <button type="button" onClick={() => setShowCode((v) => !v)} className={btn} aria-pressed={showCode}>
                   {showCode ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
