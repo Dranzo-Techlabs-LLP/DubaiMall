@@ -56,8 +56,7 @@ STEP 3: DEPLOY
 
 STEP 4: CREATE THE SHOP LOGINS
   Open https://YOUR-DOMAIN/vouchers.html → log in as the mall admin →
-  "Shop logins" tab → "Create N missing logins" (each shop gets a codename
-  password, e.g. tanmay-falcon27) → "Copy all" or "CSV" and send each shop its login.
+  "Shop logins" tab → "Create N missing logins" (each shop gets the password <shop>123, e.g. tanmay / tanmay123) → "Copy all" or "CSV" and send each shop its login.
   Passwords are shown once; "Set password" makes a new one for a single shop.
   Each shop logs in with its own username, issues vouchers only for itself,
   sees only its own vouchers, and manages its own sponsors.

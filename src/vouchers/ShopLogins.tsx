@@ -20,8 +20,13 @@ const CODEWORDS = [
   'velvet', 'willow', 'cobalt', 'cardamom', 'kingfisher', 'tusker',
 ]
 
-/** A shop's codename password: its name + a code word + two digits, e.g. "tanmay-falcon27". */
+/** A shop's password: its username + "123", e.g. "tanmay123" (the mall's chosen pattern). */
 export function codename(shopId: string) {
+  return `${shopId}123`
+}
+
+/** The older random codename (name + code word + two digits), kept for reference. */
+export function randomCodename(shopId: string) {
   const name = shopById[shopId]?.name ?? shopId
   const base =
     name
@@ -104,7 +109,7 @@ export function ShopLogins({ me }: { me: User }) {
   /** Creates a codename login for every shop that has none yet. */
   const createAll = async () => {
     if (!missing.length) return
-    if (!confirm(`Create logins for ${missing.length} shop${missing.length === 1 ? '' : 's'}? Each gets a codename password, shown once.`)) return
+    if (!confirm(`Create logins for ${missing.length} shop${missing.length === 1 ? '' : 's'}? Each gets the password <shop>123, e.g. tanmay123.`)) return
     const done: Created[] = []
     setBulk({ done: 0, total: missing.length })
     for (const row of missing) {
@@ -403,7 +408,8 @@ function PasswordForm({
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (password.length < 8) return setError('Use at least 8 characters')
+    const min = shop ? 5 : 8
+    if (password.length < min) return setError(`Use at least ${min} characters`)
     setBusy(true)
     setError('')
     try {

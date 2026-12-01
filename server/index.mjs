@@ -320,8 +320,11 @@ async function passwordMatches(password, stored) {
   const want = Buffer.from(hash, 'base64')
   return key.length === want.length && timingSafeEqual(key, want)
 }
-const checkNewPassword = (pw) => {
-  if (typeof pw !== 'string' || pw.length < 8 || pw.length > 200) throw bad('Password must be at least 8 characters')
+// Shop logins may be short (the mall uses "<shop>123", e.g. "ca123"); the mall admin needs 8+.
+const MIN_PASSWORD = { admin: 8, shop: 5 }
+const checkNewPassword = (pw, role = 'admin') => {
+  const min = MIN_PASSWORD[role] ?? 8
+  if (typeof pw !== 'string' || pw.length < min || pw.length > 200) throw bad(`Password must be at least ${min} characters`)
   return pw
 }
 
@@ -658,7 +661,7 @@ async function api(req, url, reply) {
       return reply(200, { ok: true })
     }
     const body = await readJson(req)
-    const password = checkNewPassword(body.password)
+    const password = checkNewPassword(body.password, existing?.role === 'admin' ? 'admin' : 'shop')
     // New logins created here are shop logins: the username is the shop's id.
     if (!existing && !SHOP_ID.test(username)) throw bad('Invalid shop')
     const updated = {
@@ -766,7 +769,7 @@ async function setPasswordCommand(args) {
     process.stdin.setEncoding('utf8')
     for await (const chunk of process.stdin) input += chunk
   }
-  const password = checkNewPassword(input.replace(/\r?\n$/, ''))
+  const password = checkNewPassword(input.replace(/\r?\n$/, ''), role)
   const existing = docs.users.get(username)
   putDoc('users', {
     ...(existing ?? { id: username, createdAt: new Date().toISOString() }),

@@ -126,6 +126,15 @@ function showOpening(tab: Window | null) {
   }
 }
 
+const TARGET_KEY = 'dme-whatsapp-target'
+const savedTarget = (): WhatsAppTarget => {
+  try {
+    return localStorage.getItem(TARGET_KEY) === 'app' ? 'app' : 'web'
+  } catch {
+    return 'web'
+  }
+}
+
 /** Closes a tab we opened for WhatsApp only while it's still blank — never a WhatsApp tab in use. */
 function closeIfBlank(tab: Window | null) {
   try {
@@ -254,8 +263,15 @@ function Desk({ user, onLogout }: { user: User; onLogout: () => void }) {
   const canIssue = can(user, 'issue')
   const canQr = can(user, 'qr')
   const { entries, error: entriesError, reload: reloadEntries } = useEntries(canQr)
-  // Send, Resend and Release open WhatsApp Web (the desk no longer offers a Web/app choice).
-  const target = 'web' as WhatsAppTarget
+  const [target, setTargetState] = useState<WhatsAppTarget>(savedTarget)
+  const setTarget = useCallback((t: WhatsAppTarget) => {
+    setTargetState(t)
+    try {
+      localStorage.setItem(TARGET_KEY, t)
+    } catch {
+      // private window: the choice lasts until reload
+    }
+  }, [])
   const [last, setLast] = useState<Issue | null>(null)
   const [sendResult, setSendResult] = useState<SendResult | null>(null)
   // Short message at the bottom of the screen: sends start from the lists too, far below the panel.
@@ -501,7 +517,7 @@ function Desk({ user, onLogout }: { user: User; onLogout: () => void }) {
 
         <div className="grid items-start gap-6 lg:grid-cols-[440px_1fr]">
           {canIssue ? (
-            <IssueForm user={user} onIssue={(newIssue, beforeCreate) => issue(newIssue, beforeCreate, false)} onDraft={setDraft} />
+            <IssueForm user={user} target={target} onTarget={setTarget} onIssue={issue} onDraft={setDraft} />
           ) : (
             <div className="rounded-2xl border border-line bg-white p-6 shadow-card">
               <h2 className="text-xl font-semibold text-ink">Issuing is switched off</h2>
@@ -623,10 +639,14 @@ function Stat({
 
 function IssueForm({
   user,
+  target,
+  onTarget,
   onIssue,
   onDraft,
 }: {
   user: User
+  target: WhatsAppTarget
+  onTarget: (t: WhatsAppTarget) => void
   onIssue: (issue: NewIssue, beforeCreate: () => Promise<void>) => Promise<string | null>
   onDraft: (draft: Draft) => void
 }) {
@@ -897,6 +917,31 @@ function IssueForm({
       </div>
 
       <div className="space-y-3 rounded-b-2xl border-t border-line bg-ivory px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span id="open-in" className="text-sm font-semibold text-ink">
+            Open in
+          </span>
+          <div role="group" aria-labelledby="open-in" className="inline-flex rounded-lg bg-sand p-1">
+            {(['web', 'app'] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={target === t}
+                onClick={() => onTarget(t)}
+                className={`min-h-9 rounded-md px-3 text-sm font-semibold transition-colors ${
+                  target === t ? 'bg-white text-ink shadow-card' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {t === 'web' ? 'WhatsApp Web' : 'WhatsApp app'}
+              </button>
+            ))}
+          </div>
+          <p className="basis-full text-xs text-muted">
+            {target === 'web'
+              ? 'WhatsApp Web loads again for every customer. With the WhatsApp app installed on this PC, “WhatsApp app” opens the chat at once.'
+              : 'Opens the chat in the WhatsApp app on this PC or phone. If nothing opens, install WhatsApp or switch to WhatsApp Web.'}
+          </p>
+        </div>
         {formError && (
           <p role="alert" className="rounded-lg bg-crimson-soft px-3 py-2 text-sm font-semibold text-crimson">
             {formError}
@@ -905,10 +950,12 @@ function IssueForm({
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 py-3 font-bold text-white shadow-lift transition-[background-color,transform] duration-150 hover:bg-ink-soft active:scale-[0.99] disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-whatsapp px-4 py-3 font-bold text-white shadow-lift transition-[background-color,transform] duration-150 hover:bg-whatsapp-hover active:scale-[0.99] disabled:opacity-60"
         >
-          <Ticket className="size-5" aria-hidden />
-          {busy ? 'Saving vouchers…' : `Generate ${count > 0 && eligible > 0 ? `${count} ` : ''}voucher${count === 1 ? '' : 's'}`}
+          <WhatsAppIcon className="size-5" />
+          {busy
+            ? 'Saving vouchers…'
+            : `Generate ${count > 0 && eligible > 0 ? `${count} ` : ''}voucher${count === 1 ? '' : 's'} & open WhatsApp`}
         </button>
       </div>
     </form>
