@@ -1,11 +1,11 @@
 import { FESTIVAL } from '../../server/shared.mjs'
 
-// Festival dates confirmed 28 Oct 2026. Lucky-draw prizes still to be announced.
+// Coupons are valid 1 Jan – 31 Mar 2027 (changed 21 Dec 2026); the lucky draw follows. Prizes still to be announced.
 // Name and labels live in server/shared.mjs, so coupons drawn by the server say the same.
 export const festival = {
   ...FESTIVAL,
-  start: new Date('2026-12-01T10:00:00+05:30'),
-  end: new Date('2027-01-04T22:00:00+05:30'),
+  start: new Date('2027-01-01T00:00:00+05:30'),
+  end: new Date('2027-03-31T23:59:59+05:30'),
   christmas: new Date('2026-12-25T00:00:00+05:30'),
   newYear: new Date('2027-01-01T00:00:00+05:30'),
 }

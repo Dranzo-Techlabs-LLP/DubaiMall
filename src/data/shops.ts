@@ -37,7 +37,7 @@ export const categories: Category[] = [
 ]
 
 export const shops: Shop[] = [
-  { id: 'tanmay', name: 'Tanmay', owner: 'Noushad M', category: 'jewellery', tagline: 'Gold and diamond jewellery', phone: '7994943535', wedding: true },
+  { id: 'tanmayi', name: 'Tanmayi', owner: 'Noushad M', category: 'jewellery', tagline: 'Gold and diamond jewellery', phone: '7994943535', wedding: true },
   { id: 'kajal', name: 'Kajal', owner: 'Shadil', category: 'jewellery', tagline: 'Fancy jewellery', phone: '8089377105', verify: true, wedding: true },
   { id: 'doniya-silver', name: 'Doniya Silver', owner: 'Vinod E', category: 'jewellery', tagline: 'Silver jewellery', phone: '8589299971', verify: true, wedding: true },
 
@@ -75,7 +75,7 @@ export const shops: Shop[] = [
 /** Ordered steps for the wedding journey section. */
 export const weddingJourney: { step: string; detail: string; shopIds: string[] }[] = [
   { step: 'Invitations', detail: 'Cards, save-the-dates and mementos', shopIds: ['aura'] },
-  { step: 'Gold and jewellery', detail: 'Bridal gold, silver and fancy sets', shopIds: ['tanmay', 'doniya-silver', 'kajal'] },
+  { step: 'Gold and jewellery', detail: 'Bridal gold, silver and fancy sets', shopIds: ['tanmayi', 'doniya-silver', 'kajal'] },
   { step: 'Bridal and groom wear', detail: 'Boutique, menswear, rentals and stitching', shopIds: ['plazi', 'man-street', 'zool', 'tailor'] },
   { step: 'Footwear and fragrance', detail: 'The finishing touches', shopIds: ['shoe-planet', 'oswa'] },
   { step: 'Bridal makeover', detail: 'Makeup and grooming for the family', shopIds: ['highness'] },

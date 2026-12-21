@@ -4,8 +4,8 @@
 /** The festival printed on every coupon. */
 export const FESTIVAL = {
   name: 'Christmas & New Year Shopping Festival',
-  dateLabel: '1 Dec 2026 – 4 Jan 2027',
-  drawLabel: "Mega lucky draw on New Year's Eve",
+  dateLabel: '1 Jan 2027 – 31 Mar 2027',
+  drawLabel: 'Mega lucky draw after 31 March 2027',
 }
 
 /** One lucky-draw voucher for every full ₹1,000 on the bill. */

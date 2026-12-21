@@ -20,7 +20,7 @@ const CODEWORDS = [
   'velvet', 'willow', 'cobalt', 'cardamom', 'kingfisher', 'tusker',
 ]
 
-/** A shop's password: its username + "123", e.g. "tanmay123" (the mall's chosen pattern). */
+/** A shop's password: its username + "123", e.g. "tanmayi123" (the mall's chosen pattern). */
 export function codename(shopId: string) {
   return `${shopId}123`
 }
@@ -109,7 +109,7 @@ export function ShopLogins({ me }: { me: User }) {
   /** Creates a codename login for every shop that has none yet. */
   const createAll = async () => {
     if (!missing.length) return
-    if (!confirm(`Create logins for ${missing.length} shop${missing.length === 1 ? '' : 's'}? Each gets the password <shop>123, e.g. tanmay123.`)) return
+    if (!confirm(`Create logins for ${missing.length} shop${missing.length === 1 ? '' : 's'}? Each gets the password <shop>123, e.g. tanmayi123.`)) return
     const done: Created[] = []
     setBulk({ done: 0, total: missing.length })
     for (const row of missing) {

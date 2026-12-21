@@ -400,6 +400,45 @@ const formOptions = (s) => ({
   billNo: BILL_NO_MODES.includes(s?.billNo) ? s.billNo : 'optional',
   byAmount: s?.byAmount === true,
 })
+// Shops whose id changed after launch. When the server starts, everything stored under the old id
+// (login, vouchers, QR customer entries, QR settings, sponsors) moves to the new id once, in one
+// transaction; the old login's sessions end. The old QR link (/s/<old>) forwards to the new one.
+const SHOP_RENAMES = [{ from: 'tanmay', to: 'tanmayi', fromName: 'Tanmay', toName: 'Tanmayi' }]
+for (const r of SHOP_RENAMES) {
+  // "Tanmay (Shop G-01)" and a bare "tanmay" both become the new name; "Tanmayi" is left alone.
+  const label = (s) => (typeof s === 'string' ? s.replace(new RegExp(`\\b${r.fromName}\\b`, 'gi'), r.toName) : s)
+  const writes = []
+  const removes = []
+  const user = docs.users.get(r.from)
+  if (user && !docs.users.has(r.to)) {
+    writes.push(['users', { ...user, id: r.to, shopId: r.to, renamedFrom: r.from }])
+    removes.push(['users', r.from])
+    for (const s of docs.sessions.values()) if (s.userId === r.from) removes.push(['sessions', s.id])
+  }
+  for (const i of docs.issues.values()) {
+    // Also tidies vouchers already moved whose shop label still has the old name.
+    if (i.shopId !== r.from && !(i.shopId === r.to && label(i.shopLabel) !== i.shopLabel)) continue
+    writes.push(['issues', { ...i, shopId: r.to, ...(i.shopLabel ? { shopLabel: label(i.shopLabel) } : {}), ...(i.issuedBy === r.from ? { issuedBy: r.to } : {}) }])
+  }
+  for (const e of docs.entries.values()) if (e.shopId === r.from) writes.push(['entries', { ...e, shopId: r.to, ...(e.handledBy === r.from ? { handledBy: r.to } : {}) }])
+  for (const col of ['shopSettings', 'sponsors']) {
+    const doc = docs[col].get(r.from)
+    if (doc && !docs[col].has(r.to)) {
+      writes.push([col, { ...doc, id: r.to, ...(doc.label ? { label: label(doc.label) } : {}) }])
+      removes.push([col, r.from])
+    }
+  }
+  if (!writes.length && !removes.length) continue
+  store.atomically(() => {
+    for (const [col, doc] of writes) store.docPut(col, doc.id, doc)
+    for (const [col, id] of removes) store.docDelete(col, id)
+  })
+  for (const [col, doc] of writes) docs[col].set(doc.id, doc)
+  for (const [col, id] of removes) docs[col].delete(id)
+  console.log(`Shop "${r.from}" is now "${r.to}": ${writes.length} record(s) moved, ${removes.length} removed.`)
+}
+const renamedShop = (id) => SHOP_RENAMES.find((r) => r.from === id)?.to
+
 // Shops set up while codes were 6 digits get a new 4-digit code once; the desk shows it in "My QR & code".
 for (const s of [...docs.shopSettings.values()]) {
   if (String(s.code ?? '').length !== SHOP_CODE_DIGITS) {
@@ -789,6 +828,9 @@ function couponPage(c) {
   const n = codes.length
   const title = 'Your lucky-draw coupon — Dubai Mall Edakkara'
   const description = `${n} lucky-draw voucher${n === 1 ? '' : 's'} for ${c.customer}. Tap to view and download your coupon.`
+  // The wording follows the current festival and shop name, not what was saved with the picture.
+  const issue = docs.issues.get(c.issue_id)
+  const shopNow = issue ? shopLabelOf(issue) : c.shop
   const image = `${linkFor(c.id)}.png`
   const file = fileNameFor(codes)
   return `<!doctype html>
@@ -837,7 +879,7 @@ function couponPage(c) {
 <header>
   <p class="eyebrow">Dubai Mall Edakkara</p>
   <h1>Merry Christmas &amp; Happy New Year, ${escapeHtml(c.customer)}!</h1>
-  <p class="sub">Your ${escapeHtml(c.festival)} lucky-draw coupon from ${escapeHtml(c.shop)}.</p>
+  <p class="sub">Your ${escapeHtml(FESTIVAL.name)} lucky-draw coupon from ${escapeHtml(shopNow)}.</p>
 </header>
 <main>
   <div class="card">
@@ -854,7 +896,7 @@ function couponPage(c) {
   <p class="hint">Or press and hold the coupon to save it to your photos.</p>
   <h2>Your voucher code${n === 1 ? '' : 's'}</h2>
   <ul>${codes.map((code) => `<li>${escapeHtml(code)}</li>`).join('')}</ul>
-  <p class="draw">${escapeHtml(c.draw_label)}. Keep this coupon to claim your prize.</p>
+  <p class="draw">${escapeHtml(FESTIVAL.drawLabel)} · valid ${escapeHtml(FESTIVAL.dateLabel)}. Keep this coupon to claim your prize.</p>
   <footer>Wishing you and your family a joyful season! — Dubai Mall Edakkara</footer>
 </main>
 </body>
@@ -1329,6 +1371,8 @@ async function handle(req, res) {
   const formRoute = /^\/s\/([a-z0-9][a-z0-9-]{1,39})$/.exec(url.pathname)
   if (formRoute) {
     const shopId = formRoute[1]
+    // A renamed shop's printed QR still works: send it to the new form address.
+    if (renamedShop(shopId)) return send(res, 301, '', { Location: `/s/${renamedShop(shopId)}`, 'Cache-Control': 'no-store' })
     const html = { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': formCsp(), 'Cache-Control': 'no-store' }
     if (!formOpen(shopId)) return send(res, 404, formClosedPage, html)
     const settings = docs.shopSettings.get(shopId)
