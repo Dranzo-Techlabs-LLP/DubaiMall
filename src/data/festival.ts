@@ -14,10 +14,10 @@ export type PickIcon = 'gift' | 'party' | 'cake' | 'phone' | 'sparkles' | 'camer
 
 /** Seasonal shopping ideas — each links to shops that already sell these things. */
 export const seasonPicks: { title: string; detail: string; icon: PickIcon; shopIds: string[] }[] = [
-  { title: 'Christmas gifts', detail: 'Gift hampers, mementos and personalised prints', icon: 'gift', shopIds: ['uniqgift', 'aura', 'oswa'] },
-  { title: 'Party wear', detail: 'Outfits and footwear for carols, parties and New Year night', icon: 'party', shopIds: ['plazi', 'kunuk', 'man-street', 'error-44', 'shoe-planet'] },
-  { title: 'Cakes and festive groceries', detail: 'Everything for the Christmas table', icon: 'cake', shopIds: ['carrefresh'] },
-  { title: 'New phone for the new year', detail: 'Upgrade, exchange or repair before 2027', icon: 'phone', shopIds: ['classic-shopee', 'ideal-mobiles'] },
+  { title: 'Gifts for every occasion', detail: 'Gift hampers, mementos and personalised prints', icon: 'gift', shopIds: ['uniqgift', 'aura', 'oswa'] },
+  { title: 'Party wear', detail: 'Outfits and footwear for weddings, parties and celebrations', icon: 'party', shopIds: ['plazi', 'kunuk', 'man-street', 'error-44', 'shoe-planet'] },
+  { title: 'Cakes and groceries', detail: 'Celebration cakes and everything for the family table', icon: 'cake', shopIds: ['carrefresh'] },
+  { title: 'New phone for the new year', detail: 'Upgrade, exchange or repair for 2027', icon: 'phone', shopIds: ['classic-shopee', 'ideal-mobiles'] },
   { title: 'Party makeover', detail: 'Hair, makeup and a little sparkle', icon: 'sparkles', shopIds: ['highness', 'kajal', 'doniya-silver'] },
-  { title: 'Family photos', detail: 'Christmas and New Year portraits', icon: 'camera', shopIds: ['meow'] },
+  { title: 'Family photos', detail: 'New year and family portraits', icon: 'camera', shopIds: ['meow'] },
 ]

@@ -165,7 +165,7 @@ function SeasonPicks({ onShop }: { onShop: (name: string) => void }) {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="text-sm font-bold uppercase tracking-[0.16em] text-crimson">Your season shopping list</p>
         <RevealHeading
-          text="Everything for Christmas and"
+          text="Everything for"
           accent="the new year"
           accentClassName="text-crimson"
           className="mt-2 max-w-2xl text-4xl font-semibold text-ink sm:text-5xl"
