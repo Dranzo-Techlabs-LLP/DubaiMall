@@ -90,7 +90,18 @@ function useCountdown(target: Date) {
   }
 }
 
-function Countdown({ title, target, tone }: { title: string; target: Date; tone: 'crimson' | 'gold' }) {
+function Countdown({
+  title,
+  target,
+  tone,
+  doneText = "It's here — celebrate with us",
+}: {
+  title: string
+  target: Date
+  tone: 'crimson' | 'gold'
+  /** Shown once the date has passed. */
+  doneText?: string
+}) {
   const { done, parts } = useCountdown(target)
   return (
     <div className="rounded-2xl border border-ivory/15 bg-ink-soft/70 p-4 backdrop-blur-sm sm:p-5">
@@ -98,7 +109,7 @@ function Countdown({ title, target, tone }: { title: string; target: Date; tone:
         {title}
       </p>
       {done ? (
-        <p className="mt-2 font-display text-2xl font-semibold">It's here — celebrate with us</p>
+        <p className="mt-2 font-display text-2xl font-semibold">{doneText}</p>
       ) : (
         <div className="mt-2 grid grid-cols-4 gap-2" role="timer" aria-label={`${parts[0].value} days to ${title}`}>
           {parts.map((p) => (
@@ -130,7 +141,7 @@ function Coupon() {
             <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">2026 → 2027</span>
           </div>
           <p className="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-gold">Lucky draw coupon</p>
-          <p className="mt-2 font-display text-4xl font-semibold leading-tight">Christmas &amp; New Year</p>
+          <p className="mt-2 font-display text-4xl font-semibold leading-tight">New Year</p>
           <p className="font-display text-xl text-ivory/80">Dubai Mall Shopping Festival</p>
           <div className="my-6 border-t border-dashed border-ivory/40" />
           <div className="flex items-end justify-between">
@@ -315,7 +326,7 @@ export function Festival({ onShop }: { onShop: (name: string) => void }) {
               {festival.dateLabel}
             </motion.p>
             <RevealHeading
-              text="Christmas & New Year"
+              text="New Year"
               accent="Shopping Festival"
               className="mt-5 text-4xl font-semibold leading-[1.08] sm:text-6xl"
             />
@@ -326,12 +337,12 @@ export function Festival({ onShop }: { onShop: (name: string) => void }) {
               transition={{ duration: 0.6, delay: 0.2, ease }}
               className="mt-5 max-w-lg text-lg text-ivory/80"
             >
-              Five weeks of festive shopping across all {shops.length} shops — gifts, party wear, cakes, new phones and
-              makeovers. One lucky-draw coupon with every purchase.
+              Three months of shopping across all {shops.length} shops — gifts, fashion, jewellery, new phones and
+              makeovers. Lucky-draw coupons with every purchase from 1 January to 31 March.
             </motion.p>
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <Countdown title="Christmas" target={festival.christmas} tone="crimson" />
-              <Countdown title="New Year" target={festival.newYear} tone="gold" />
+              <Countdown title="Festival starts" target={festival.start} tone="crimson" doneText="It's on — shop and collect coupons" />
+              <Countdown title="Last day for coupons" target={festival.end} tone="gold" doneText="Coupons closed — lucky draw next" />
             </div>
             <a
               href="#season"

@@ -129,7 +129,7 @@ export function voucherMessage(issue: Issue) {
   const n = issue.codes.length
   const sponsors = sponsorsFor(issue)
   return [
-    `🎄 *Merry Christmas & Happy New Year, ${issue.customerName}!* ✨`,
+    `🎉 *Happy New Year, ${issue.customerName}!* ✨`,
     '',
     `Thank you for shopping at *${shop.name}* (Shop ${shop.shopNo}, ${shop.floor}) during the Dubai Mall Edakkara ${festival.name}.`,
     ...(issue.billNo ? [`Bill ${issue.billNo}`] : []),

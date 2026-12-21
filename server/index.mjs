@@ -878,7 +878,7 @@ function couponPage(c) {
 <body>
 <header>
   <p class="eyebrow">Dubai Mall Edakkara</p>
-  <h1>Merry Christmas &amp; Happy New Year, ${escapeHtml(c.customer)}!</h1>
+  <h1>Happy New Year, ${escapeHtml(c.customer)}!</h1>
   <p class="sub">Your ${escapeHtml(FESTIVAL.name)} lucky-draw coupon from ${escapeHtml(shopNow)}.</p>
 </header>
 <main>
@@ -1053,7 +1053,7 @@ function codesPage(issue, id, fresh) {
 <body>
 <header>
   <p class="eyebrow">Dubai Mall Edakkara</p>
-  <h1>${fresh ? 'Thank you' : 'Merry Christmas &amp; Happy New Year'}, ${escapeHtml(issue.customerName)}!</h1>
+  <h1>${fresh ? 'Thank you' : 'Happy New Year'}, ${escapeHtml(issue.customerName)}!</h1>
   <p class="sub">Your ${n} lucky-draw coupon${plural} from ${escapeHtml(shop)}</p>
 </header>
 <main>

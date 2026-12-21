@@ -3,7 +3,7 @@
 
 /** The festival printed on every coupon. */
 export const FESTIVAL = {
-  name: 'Christmas & New Year Shopping Festival',
+  name: 'New Year Shopping Festival',
   dateLabel: '1 Jan 2027 – 31 Mar 2027',
   drawLabel: 'Mega lucky draw after 31 March 2027',
 }
