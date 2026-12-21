@@ -1412,9 +1412,16 @@ async function handle(req, res) {
     }
 
     const coupon = store.get(id)
-    if (!coupon) {
-      // No coupon image (yet): the codes page, drawn here from the saved voucher.
-      const issue = ext ? undefined : issueForCoupon(id)
+    // A saved picture drawn before the festival name, draw line or shop name changed is out of date:
+    // the link then shows the coupon tickets drawn from today's details instead (with PDF and gallery).
+    const pictureIssue = coupon ? docs.issues.get(coupon.issue_id) : undefined
+    const outdated =
+      coupon &&
+      !ext &&
+      (coupon.festival !== FESTIVAL.name || coupon.draw_label !== FESTIVAL.drawLabel || (pictureIssue && coupon.shop !== shopLabelOf(pictureIssue)))
+    if (!coupon || outdated) {
+      // No coupon image (yet), or an outdated one: the codes page, drawn here from the saved voucher.
+      const issue = ext ? undefined : pictureIssue ?? issueForCoupon(id)
       if (!issue) return notFound()
       return send(res, 200, req.method === 'HEAD' ? '' : codesPage(issue, id, url.searchParams.has('new')), {
         'Content-Type': 'text/html; charset=utf-8',
